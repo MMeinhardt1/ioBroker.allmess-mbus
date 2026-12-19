@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "allmess-mbus",
-        "version": "0.1.4",
+        "version": "0.2.0",
         "news": {
+            "0.2.0": {
+                "en": "Timers now use the adapter's own functions, so they are cleaned up reliably on stop; tests also run with Node.js 26",
+                "de": "Timer laufen jetzt über die Funktionen des Adapters und werden beim Beenden zuverlässig aufgeräumt; Tests laufen zusätzlich mit Node.js 26",
+                "ru": "Таймеры теперь используют функции адаптера и надёжно очищаются при остановке; тесты также выполняются с Node.js 26",
+                "pt": "Os temporizadores agora usam as funções do próprio adaptador e são limpos de forma fiável ao parar; os testes também correm com Node.js 26",
+                "nl": "Timers gebruiken nu de functies van de adapter en worden bij het stoppen betrouwbaar opgeruimd; tests draaien ook met Node.js 26",
+                "fr": "Les minuteries utilisent désormais les fonctions de l'adaptateur et sont nettoyées de façon fiable à l'arrêt ; les tests tournent aussi avec Node.js 26",
+                "it": "I timer ora usano le funzioni dell'adattatore e vengono rimossi in modo affidabile all'arresto; i test girano anche con Node.js 26",
+                "es": "Los temporizadores usan ahora las funciones del propio adaptador y se limpian de forma fiable al detenerse; las pruebas también se ejecutan con Node.js 26",
+                "pl": "Timery korzystają teraz z funkcji adaptera i są niezawodnie usuwane przy zatrzymaniu; testy działają także z Node.js 26",
+                "uk": "Таймери тепер використовують функції адаптера й надійно очищаються під час зупинки; тести також виконуються з Node.js 26",
+                "zh-cn": "定时器现在使用适配器自身的函数，停止时可可靠清理；测试也在 Node.js 26 上运行"
+            },
             "0.1.4": {
                 "en": "Tested with js-controller 8.0; test environment updated to @iobroker/testing 6 (no change to the adapter itself)",
                 "de": "Mit js-controller 8.0 getestet; Testumgebung auf @iobroker/testing 6 aktualisiert (keine Änderung am Adapter selbst)",

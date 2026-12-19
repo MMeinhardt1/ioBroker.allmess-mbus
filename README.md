@@ -78,6 +78,11 @@ iob add allmess-mbus
 
 ## Changelog
 
+### 0.2.0 (2026-12-19)
+
+- Bridge timers (heartbeat, first check, reconnect) and waits now use the adapter's `setTimeout`/`setInterval`/`delay`, so js-controller cleans them up on unload; the first-check timer is now also cancelled on stop
+- Dev: tests also run with Node.js 26; `@alcalzone/release-script-plugin-license` 5.2.2; Dependabot configuration added
+
 ### 0.1.4 (2026-12-11)
 
 - Tested with js-controller 8.0 (integration tests pass against 8.0.x)

@@ -129,6 +129,7 @@ class AllmessMbus extends utils.Adapter {
                 httpPassword: cfg.httpPassword || '',
             },
             this.log,
+            this,
         );
         this.bridge.on('online', (ok, reason) => this._onBridgeOnline(ok, reason));
         this.bridge.start();
