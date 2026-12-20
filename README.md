@@ -77,8 +77,7 @@ iob add allmess-mbus
 ```
 
 ## Changelog
-
-### **WORK IN PROGRESS**
+### 0.3.1 (2026-12-20)
 
 - Existing objects with the German names of older versions are translated once at start (no need to wait for the next daily or monthly value)
 - `info` and `info.connection` have translated names
