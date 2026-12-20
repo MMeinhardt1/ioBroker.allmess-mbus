@@ -2,7 +2,7 @@
 
 # ioBroker.allmess-mbus
 
-**[Deutsche Version](README.de.md)**
+**[Deutsche Dokumentation](docs/de/README.md)**
 
 ioBroker adapter for Allmess heat meters (Integral-V UltraLite PRO, also sold as "comfort by Sanibal") via the **optical M-Bus interface**. An ESP32 running ESPHome acts as a bridge to the IR read/write head; the adapter does everything else: waking the meter, requesting and decoding the data, intervals and data points.
 
@@ -47,7 +47,7 @@ Records are assigned by their meaning (VIF), not by fixed bytes, so different sc
 | `info.*`                                                          | connection, last (successful) read, error, counters, current interval, last raw telegram  |
 | `control.auslesen`, `control.messphase`, `control.schnellabfrage` | read now; measurement phase; request fast polling                                         |
 
-Data point names are in German. Measured values are written on every read, so the timestamp shows the time of the last reading.
+State IDs are German (e.g. `Verbrauch.Waerme_heute`), so existing scripts, Node-RED flows and InfluxDB/Grafana queries keep working. The object names are shown in all 11 ioBroker languages. Measured values are written on every read, so the timestamp shows the time of the last reading.
 
 ## Bridge monitoring
 
@@ -57,11 +57,11 @@ The adapter checks the bridge every 30 s via its web server; this does not wake 
 
 Every read-out wakes the meter and costs battery. The **normal interval** (default 30 min) applies most of the time. The **fast interval** (default 60 s) is only used while the **measurement phase** `control.messphase` is enabled **and** fast polling is requested – either by `control.schnellabfrage` (e.g. from Node-RED) or by an optional trigger state in the instance settings (e.g. the heat pump's compressor state; true or > 0 = active).
 
-The header status is decoded; "Batterie schwach" (battery low) is also logged as a warning.
+The header status is decoded; "Battery low" is also logged as a warning.
 
 ## Migration from the MQTT solution
 
-[`tools/migration_von_mqtt.js`](tools/migration_von_mqtt.js) (ioBroker JavaScript script) moves the InfluxDB settings including aliases from `mqtt.0.mbus-meter.sensor.*` to the new data points. It refuses aliases whose old values were stored as text, because InfluxDB keeps the field type. Run it with `DRY_RUN = true` first.
+[`tools/migrate-from-mqtt.js`](tools/migrate-from-mqtt.js) (ioBroker JavaScript script) moves the InfluxDB settings including aliases from `mqtt.0.mbus-meter.sensor.*` to the new data points. It refuses aliases whose old values were stored as text, because InfluxDB keeps the field type. Run it with `DRY_RUN = true` first.
 
 ## Troubleshooting
 
@@ -77,6 +77,12 @@ iob add allmess-mbus
 ```
 
 ## Changelog
+
+### **WORK IN PROGRESS**
+
+- Object names (states and folders) are now translated into all 11 ioBroker languages; state IDs and the values of `info.mode` are unchanged
+- All code comments and log messages are now in English; the text values of `Geraet.Medium`, `Geraet.Status` and `info.offlineReason` are now English (e.g. "Battery low")
+- Dev: release-script configuration (`.releaseconfig.json`), `AGENTS.md`, `DEVELOPMENT.md`; German documentation moved to `docs/de/README.md`; migration script renamed to `tools/migrate-from-mqtt.js`
 
 ### 0.2.0 (2026-12-19)
 

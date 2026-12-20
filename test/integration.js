@@ -11,13 +11,13 @@ const HTTP = 15802;
 tests.integration(path.join(__dirname, '..'), {
     allowedExitCodes: [11],
     defineAdditionalTests({ suite }) {
-        suite('Abfrage gegen simulierte Bridge', getHarness => {
+        suite('Reading against a simulated bridge', getHarness => {
             let sim;
             before(async () => {
                 sim = await startSimulator({ tcpPort: TCP, httpPort: HTTP });
             });
             after(() => sim && sim.close());
-            it('liest den Zaehler und legt die Datenpunkte an', async function () {
+            it('reads the meter and creates the states', async function () {
                 this.timeout(90_000);
                 const harness = getHarness();
                 await harness.changeAdapterConfig('allmess-mbus', {
@@ -38,7 +38,7 @@ tests.integration(path.join(__dirname, '..'), {
                     },
                 });
                 await harness.startAdapterAndWait();
-                // erste Abfrage 10 s nach dem Start, dauert ca. 3 s
+                // first reading 10 s after the start, takes about 3 s
                 await new Promise(r => setTimeout(r, 19_000));
                 const ns = 'allmess-mbus.0.';
                 const get = async id => (await harness.states.getStateAsync(ns + id))?.val;
@@ -60,7 +60,7 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.strictEqual(await get('info.mode'), 'normal');
                 assert.strictEqual(sim.state.format, '8E1');
 
-                // Schnellabfrage: nur mit freigegebener Messphase
+                // fast polling: only with the measuring phase enabled
                 await harness.states.setStateAsync(`${ns}control.schnellabfrage`, { val: true, ack: false });
                 await new Promise(r => setTimeout(r, 1_000));
                 assert.strictEqual(await get('info.mode'), 'normal');
@@ -69,7 +69,7 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.strictEqual(await get('info.mode'), 'schnell');
                 assert.strictEqual(await get('info.intervalS'), 60);
 
-                // Taster: sofort auslesen
+                // button: read immediately
                 const before = sim.state.requests;
                 await harness.states.setStateAsync(`${ns}control.auslesen`, { val: true, ack: false });
                 await new Promise(r => setTimeout(r, 6_000));
@@ -77,7 +77,7 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.strictEqual(await get('info.reads'), 2);
                 assert.strictEqual(await get('info.offlineSince'), null);
 
-                // ESP faellt aus: sofort offline, Zeitpunkt und Grund gesetzt
+                // ESP fails: offline at once, time and reason are set
                 sim.close();
                 sim = null;
                 await new Promise(r => setTimeout(r, 1_500));

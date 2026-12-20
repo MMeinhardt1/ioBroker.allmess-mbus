@@ -5,15 +5,16 @@ const { findLongFrame, parseLongFrame, reqUd2, bcd, int, statusText } = require(
 const { MODELS, convert, findValue, isIgnored } = require('../lib/models');
 const { Bridge, objectId } = require('../lib/bridge');
 const { Statistics } = require('../lib/statistics');
+const { lookup, LANGUAGES } = require('../lib/i18n');
 const { startSimulator, FRAME_HEX } = require('./simulator');
 
 const frame = Buffer.from(FRAME_HEX, 'hex');
 
-describe('M-Bus-Telegramme', () => {
-    it('REQ_UD2 an 0xFE', () => {
+describe('M-Bus telegrams', () => {
+    it('REQ_UD2 to 0xFE', () => {
         assert.strictEqual(reqUd2().toString('hex'), '105bfe5916');
     });
-    it('findet den Long Frame hinter Echo und E5', () => {
+    it('finds the long frame behind echo and E5', () => {
         const r = findLongFrame(Buffer.concat([Buffer.from([0x55, 0x55, 0xe5]), frame]));
         assert.strictEqual(r.status, 'ok');
         assert.strictEqual(r.start, 3);
@@ -22,20 +23,20 @@ describe('M-Bus-Telegramme', () => {
         bad[30] ^= 1;
         assert.notStrictEqual(findLongFrame(bad).status, 'ok');
     });
-    it('BCD, Ganzzahlen, Status', () => {
+    it('BCD, integers, status', () => {
         assert.strictEqual(bcd(Buffer.from([0x25, 0x28, 0x81, 0x26])), 26812825);
         assert.strictEqual(bcd(Buffer.from([0x12, 0xf0])), -12);
         assert.ok(Number.isNaN(bcd(Buffer.from([0x1a]))));
         assert.strictEqual(int(Buffer.from([0xff, 0xff])), -1);
         assert.strictEqual(int(Buffer.from([0x6d, 0x05, 0x00, 0x00])), 1389);
         assert.strictEqual(statusText(0), 'OK');
-        assert.strictEqual(statusText(0x04), 'Batterie schwach');
+        assert.strictEqual(statusText(0x04), 'Battery low');
     });
-    it('dekodiert das Telegramm eines UltraLite PRO', () => {
+    it('decodes the telegram of an UltraLite PRO', () => {
         const tg = parseLongFrame(frame);
         assert.strictEqual(tg.header.id, '26812825');
         assert.strictEqual(tg.header.manufacturer, 'ITR');
-        assert.strictEqual(tg.header.mediumText, 'Wärme (Rücklauf)');
+        assert.strictEqual(tg.header.mediumText, 'Heat (return)');
         assert.strictEqual(tg.header.access, 0x77);
         const q = Object.fromEntries(tg.records.map(r => [r.quantity, r]));
         assert.strictEqual(q.energy.value, 1389000);
@@ -55,9 +56,9 @@ describe('M-Bus-Telegramme', () => {
     });
 });
 
-describe('Modell UltraLite PRO', () => {
+describe('Model UltraLite PRO', () => {
     const m = MODELS[0];
-    it('ordnet alle Datensaetze zu und rechnet um', () => {
+    it('maps all data records and converts them', () => {
         const tg = parseLongFrame(frame);
         const out = {};
         for (const r of tg.records) {
@@ -73,30 +74,30 @@ describe('Modell UltraLite PRO', () => {
         assert.strictEqual(out.Leistung, 0);
         assert.strictEqual(out.Betriebszeit, 76);
     });
-    it('eindeutige Datenpunkte', () => {
+    it('unique states', () => {
         const s = m.values.map(v => v.state);
         assert.strictEqual(new Set(s).size, s.length);
     });
-    it('Umrechnung MWh/W/J', () => {
+    it('conversion MWh/W/J', () => {
         assert.strictEqual(convert(2500, 'W', 'kW'), 2.5);
         assert.strictEqual(convert(1, 'm³/h', 'l/h'), 1000);
         assert.strictEqual(convert(5, 'bar', 'kW'), null);
     });
 });
 
-describe('ESPHome-Objekt-ID', () => {
-    it('altes URL-Format', () => {
+describe('ESPHome object ID', () => {
+    it('old URL format', () => {
         assert.strictEqual(objectId('UART Format'), 'uart_format');
         assert.strictEqual(objectId('WMZ UART-Format'), 'wmz_uart_format');
     });
 });
 
-describe('Bridge gegen Simulator', function () {
+describe('Bridge against the simulator', function () {
     this.timeout(20_000);
     const log = { debug: () => {}, info: () => {}, warn: () => {} };
 
     /**
-     * @param {boolean} legacy - altes URL-Format
+     * @param {boolean} legacy - old URL format
      */
     async function run(legacy) {
         const sim = await startSimulator({
@@ -131,7 +132,7 @@ describe('Bridge gegen Simulator', function () {
             assert.deepStrictEqual(sim.state.formatLog, ['8N1', '8E1']);
             assert.strictEqual(sim.state.format, '8E1');
             assert.ok(
-                steps.some(s => s.includes('E5 erhalten')),
+                steps.some(s => s.includes('E5 received')),
                 steps.join(' | '),
             );
         } finally {
@@ -140,10 +141,10 @@ describe('Bridge gegen Simulator', function () {
         }
     }
 
-    it('liest den Zaehler (Namens-URLs ab ESPHome 2026.1)', () => run(false));
-    it('liest den Zaehler (alte object_id-URLs)', () => run(true));
+    it('reads the meter (name URLs from ESPHome 2026.1)', () => run(false));
+    it('reads the meter (old object_id URLs)', () => run(true));
 
-    it('ohne Aufwecken mit 8N1 antwortet der Zaehler nicht, Format bleibt 8E1', async () => {
+    it('without wake-up in 8N1 the meter does not answer, the format stays 8E1', async () => {
         const sim = await startSimulator({ tcpPort: 15702, httpPort: 15712 });
         const b = new Bridge({ host: '127.0.0.1', tcpPort: 15702, httpPort: 15712, selectName: 'UART Format' }, log);
         try {
@@ -153,7 +154,7 @@ describe('Bridge gegen Simulator', function () {
             }
             await assert.rejects(
                 b.readMeter({ wakeupMs: 500, pauseMs: 10, appReset: true, timeoutMs: 1000 }),
-                /keine Antwort/,
+                /no answer/,
             );
             assert.strictEqual(sim.state.format, '8E1');
         } finally {
@@ -163,21 +164,21 @@ describe('Bridge gegen Simulator', function () {
     });
 });
 
-describe('Erreichbarkeit der Bridge', function () {
+describe('Reachability of the bridge', function () {
     this.timeout(20_000);
     const log = { debug: () => {}, info: () => {}, warn: () => {} };
     const wait = ms => new Promise(r => setTimeout(r, ms));
 
     /**
-     * Auf ein online-Ereignis warten.
+     * Wait for an online event.
      *
      * @param {import('../lib/bridge').Bridge} b - Bridge
-     * @param {boolean} want - erwarteter Zustand
-     * @returns {Promise<string>} Grund
+     * @param {boolean} want - expected state
+     * @returns {Promise<string>} reason
      */
     function next(b, want) {
         return new Promise((resolve, reject) => {
-            const t = setTimeout(() => reject(new Error(`kein online=${want}`)), 8_000);
+            const t = setTimeout(() => reject(new Error(`no online=${want}`)), 8_000);
             const h = (ok, reason) => {
                 if (ok === want) {
                     clearTimeout(t);
@@ -189,7 +190,7 @@ describe('Erreichbarkeit der Bridge', function () {
         });
     }
 
-    it('erkennt Ausfall und Rueckkehr (TCP getrennt)', async () => {
+    it('detects failure and recovery (TCP closed)', async () => {
         let sim = await startSimulator({ tcpPort: 15720, httpPort: 15721 });
         const b = new Bridge(
             {
@@ -220,7 +221,7 @@ describe('Erreichbarkeit der Bridge', function () {
         }
     });
 
-    it('erkennt einen haengenden ESP (TCP offen, Webserver antwortet nicht)', async () => {
+    it('detects a hanging ESP (TCP open, web server does not answer)', async () => {
         const sim = await startSimulator({ tcpPort: 15722, httpPort: 15723 });
         const b = new Bridge(
             {
@@ -239,16 +240,16 @@ describe('Erreichbarkeit der Bridge', function () {
             await up;
             const down = next(b, false);
             sim.closeHttp();
-            assert.match(await down, /Webserver/);
+            assert.match(await down, /web server/);
             await wait(100);
-            assert.strictEqual(b.connected, false, 'TCP-Socket wird aktiv geschlossen');
+            assert.strictEqual(b.connected, false, 'TCP socket is closed actively');
         } finally {
             await b.close();
             sim.close();
         }
     });
 
-    it('meldet offline, wenn die Bridge beim Start nicht erreichbar ist', async () => {
+    it('reports offline when the bridge is not reachable at start', async () => {
         const b = new Bridge(
             {
                 host: '127.0.0.1',
@@ -271,8 +272,8 @@ describe('Erreichbarkeit der Bridge', function () {
     });
 });
 
-describe('Waermestatistik', () => {
-    it('heute/gestern', () => {
+describe('Heat statistics', () => {
+    it('today/yesterday', () => {
         const out = {};
         const s = new Statistics((rel, val) => (out[rel] = val));
         s.onCounter('heat', 1000);
@@ -285,5 +286,56 @@ describe('Waermestatistik', () => {
         assert.strictEqual(out['Verbrauch.Waerme_gestern'], 13);
         assert.strictEqual(out['Verbrauch.Waerme_Vormonat'], 13);
         assert.strictEqual(out['Verbrauch.Waerme_heute'], 0);
+    });
+});
+
+describe('Translations of object names', () => {
+    it('every object name has all languages', () => {
+        /** @type {string[]} */
+        const names = MODELS.flatMap(m => m.values.map(v => v.name));
+        const stats = new Statistics((_rel, _val, name) => names.push(name));
+        stats.onCounter('heat', 10);
+        stats.update(Date.UTC(2026, 0, 15, 12));
+        names.push(
+            'Device',
+            'Consumption',
+            'Internal',
+            'Further data records',
+            'Control',
+            'Identification number (telegram header)',
+            'Manufacturer code',
+            'Medium',
+            'Device version',
+            'Meter status',
+            'Status byte (telegram header)',
+            'Access counter',
+            'Selected model',
+            'Last reading successful',
+            'Time of the last reading',
+            'Time of the last successful reading',
+            'Last error',
+            'Readings since installation',
+            'Failed readings since installation',
+            'Duration of the last reading',
+            'Current polling mode (normal/schnell = fast)',
+            'Current polling interval',
+            'Next scheduled reading',
+            'Last telegram (hex)',
+            'Bridge unreachable since (empty = reachable)',
+            'Reason why the bridge is unreachable',
+            'Read the meter now',
+            'Measuring phase: allow fast polling',
+            'Request fast polling (e.g. while the heat pump is running)',
+        );
+        const missing = [];
+        for (const name of new Set(names)) {
+            const t = lookup(name);
+            for (const lang of LANGUAGES) {
+                if (!t || !t[lang]) {
+                    missing.push(`${name} (${lang})`);
+                }
+            }
+        }
+        assert.deepStrictEqual(missing, []);
     });
 });

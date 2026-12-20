@@ -1,10 +1,10 @@
 'use strict';
 
 /**
- * Simulierte ESP-Bridge mit Zaehler fuer Tests:
- *  - HTTP: ESPHome-Webserver mit der Auswahl "UART Format" (8N1/8E1)
- *  - TCP:  stream_server; dahinter ein Waermezaehler, der nur mit 0x55 in 8N1 aufwacht,
- *          nach einem Application Reset mit E5 quittiert und auf REQ_UD2 ein Telegramm schickt.
+ * Simulated ESP bridge with a meter for tests:
+ *  - HTTP: ESPHome web server with the select "UART Format" (8N1/8E1)
+ *  - TCP:  stream_server; behind it a heat meter that only wakes up with 0x55 in 8N1,
+ *          acknowledges an application reset with E5 and sends a telegram on REQ_UD2.
  */
 
 const net = require('node:net');
@@ -20,8 +20,8 @@ const APP_RESET = '68040468' + '53FE5000A116';
 const REQ_UD2 = '105BFE5916';
 
 /**
- * @param {{ tcpPort: number, httpPort: number, selectName?: string, legacyUrls?: boolean }} o - Optionen
- * @returns {Promise<{ close: () => void, closeHttp: () => void, state: { format: string, awake: boolean, wakeBytes: number, requests: number, formatLog: string[] } }>} Simulator
+ * @param {{ tcpPort: number, httpPort: number, selectName?: string, legacyUrls?: boolean }} o - options
+ * @returns {Promise<{ close: () => void, closeHttp: () => void, state: { format: string, awake: boolean, wakeBytes: number, requests: number, formatLog: string[] } }>} simulator
  */
 async function startSimulator(o) {
     const name = o.selectName || 'UART Format';
@@ -40,7 +40,7 @@ async function startSimulator(o) {
         if (req.method === 'POST' && parts[3] === 'set') {
             const opt = url.searchParams.get('option');
             res.writeHead(200).end();
-            // ESPHome uebernimmt die Auswahl in der naechsten Loop-Runde
+            // ESPHome applies the selection in the next loop run
             setTimeout(() => {
                 state.format = opt;
                 state.formatLog.push(opt);
@@ -66,7 +66,7 @@ async function startSimulator(o) {
                     state.awake = true;
                     state.awakeAt = Date.now();
                 }
-                // Reflexion am Zaehlerfenster: ein Teil kommt als Echo zurueck
+                // reflection at the meter window: a part comes back as echo
                 sock.write(d.subarray(0, Math.min(4, d.length)));
                 return;
             }
@@ -84,7 +84,7 @@ async function startSimulator(o) {
                 buf = Buffer.alloc(0);
                 state.requests++;
                 if (state.awake) {
-                    // in zwei Teilen senden, wie ueber die UART
+                    // send in two parts, like over the UART
                     setTimeout(() => sock.write(frame.subarray(0, 30)), 100);
                     setTimeout(() => sock.write(frame.subarray(30)), 300);
                     state.awake = false;
@@ -98,7 +98,7 @@ async function startSimulator(o) {
     await new Promise(r => tcpServer.listen(o.tcpPort, '127.0.0.1', r));
     return {
         state,
-        /** Bridge "stromlos": Server beenden und offene Verbindungen kappen */
+        /** bridge "powered off": stop the server and cut open connections */
         close: () => {
             httpServer.closeAllConnections();
             httpServer.close();
@@ -107,7 +107,7 @@ async function startSimulator(o) {
             }
             tcpServer.close();
         },
-        /** nur der Webserver faellt aus (TCP bleibt offen, wie bei einem haengenden ESP) */
+        /** only the web server fails (TCP stays open, like a hanging ESP) */
         closeHttp: () => {
             httpServer.closeAllConnections();
             httpServer.close();

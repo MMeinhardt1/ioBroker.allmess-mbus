@@ -1,8 +1,8 @@
-![Logo](admin/allmess-mbus.png)
+![Logo](../../admin/allmess-mbus.png)
 
 # ioBroker.allmess-mbus
 
-**[English version](README.md)**
+**[English version](../../README.md)** · Changelog: siehe [README](../../README.md#changelog)
 
 Adapter für Allmess-Wärmezähler (Integral-V UltraLite PRO, auch als „comfort by Sanibal“) über die **optische M-Bus-Schnittstelle**. Ein ESP32 mit ESPHome dient als Bridge zum IR-Schreib-/Lesekopf; alles andere macht der Adapter: Zähler wecken, Daten anfordern und dekodieren, Intervalle und Datenpunkte.
 
@@ -14,7 +14,7 @@ Zähler ⟿ IR ⟿ TTL-Lesekopf ── UART ── ESP32 (ESPHome)  ────
                                         • Auswahl „UART Format“ 8N1/8E1 (REST)
 ```
 
-Der Zähler wacht nur auf `0x55` in **8N1** (ca. 2,2 s) auf, spricht danach aber M-Bus in **8E1**. Eine reine TCP-Bridge mit festem Format kann das nicht (das Paritätsbit liegt dort, wo der Zähler das Stoppbit erwartet). Die ESPHome-Konfiguration in [`esphome/wmz-bridge.yaml`](esphome/wmz-bridge.yaml) bietet deshalb eine Auswahl, die der Adapter über den ESPHome-Webserver umschaltet:
+Der Zähler wacht nur auf `0x55` in **8N1** (ca. 2,2 s) auf, spricht danach aber M-Bus in **8E1**. Eine reine TCP-Bridge mit festem Format kann das nicht (das Paritätsbit liegt dort, wo der Zähler das Stoppbit erwartet). Die ESPHome-Konfiguration in [`esphome/wmz-bridge.yaml`](../../esphome/wmz-bridge.yaml) bietet deshalb eine Auswahl, die der Adapter über den ESPHome-Webserver umschaltet:
 
 1. Auswahl → `8N1`, 2,2 s `0x55` senden, warten bis gesendet
 2. Auswahl → `8E1`, Application Reset `68 04 04 68 53 FE 50 00 A1 16` (der UltraLite PRO antwortet nur danach)
@@ -30,7 +30,7 @@ Die Datensätze werden über ihre Bedeutung (VIF) zugeordnet, nicht über feste 
 
 ## ESP-Bridge
 
-- [`esphome/wmz-bridge.yaml`](esphome/wmz-bridge.yaml) flashen (M5Stack Unit PoE P4; für andere Boards Pins/Netzwerk anpassen). Die `stream_server`-Komponente wird als lokale Kopie in `components/stream_server` neben der YAML erwartet (derselbe Ordner wie bei der Modbus-Bridge).
+- [`esphome/wmz-bridge.yaml`](../../esphome/wmz-bridge.yaml) flashen (M5Stack Unit PoE P4; für andere Boards Pins/Netzwerk anpassen). Die `stream_server`-Komponente wird als lokale Kopie in `components/stream_server` neben der YAML erwartet (derselbe Ordner wie bei der Modbus-Bridge).
 - IR-Kopf (TTL, 3,3 V): ESP-TX `GPIO17` → Eingang des Kopfs, ESP-RX `GPIO16` ← Ausgang des Kopfs.
 - Ab ESPHome 2026.1 enthalten REST-URLs den Entitätsnamen, ältere Versionen die Objekt-ID – der Adapter kann beides.
 - Hat der ESP-Webserver Benutzer/Passwort (Basic Auth), lässt sich das im Adapter eintragen.
@@ -57,11 +57,11 @@ Der Adapter prüft die Bridge alle 30 s über ihren Webserver; der Zähler wird 
 
 Jede Abfrage weckt den Zähler und kostet Batterie. Meist gilt das **normale Intervall** (Standard 30 min). Das **schnelle Intervall** (Standard 60 s) gilt nur, solange die **Messphase** `control.messphase` freigegeben ist **und** eine Schnellabfrage angefordert wird – per `control.schnellabfrage` (z. B. aus Node-RED) oder über einen optionalen Auslöser-Datenpunkt in den Instanzeinstellungen (z. B. Verdichter-Status der Wärmepumpe; true oder > 0 = aktiv).
 
-Der Status im Telegrammkopf wird ausgewertet; „Batterie schwach“ erscheint zusätzlich als Warnung im Log.
+Der Status im Telegrammkopf wird ausgewertet; „Battery low“ (Batterie schwach) erscheint zusätzlich als Warnung im Log.
 
 ## Umzug von der MQTT-Lösung
 
-[`tools/migration_von_mqtt.js`](tools/migration_von_mqtt.js) (ioBroker-JavaScript-Skript) überträgt die InfluxDB-Einstellungen samt Alias von `mqtt.0.mbus-meter.sensor.*` auf die neuen Datenpunkte. Aliasse, deren alte Werte als Text gespeichert sind, übernimmt es nicht, weil InfluxDB den Feldtyp beibehält. Zuerst mit `DRY_RUN = true` starten.
+[`tools/migrate-from-mqtt.js`](../../tools/migrate-from-mqtt.js) (ioBroker-JavaScript-Skript) überträgt die InfluxDB-Einstellungen samt Alias von `mqtt.0.mbus-meter.sensor.*` auf die neuen Datenpunkte. Aliasse, deren alte Werte als Text gespeichert sind, übernimmt es nicht, weil InfluxDB den Feldtyp beibehält. Zuerst mit `DRY_RUN = true` starten.
 
 ## Fehlersuche
 
@@ -75,3 +75,7 @@ Keine Antwort: Sitz des Lesekopfs prüfen (die IR-LED muss beim Aufwecken ca. 2 
 iob url https://github.com/MMeinhardt1/ioBroker.allmess-mbus
 iob add allmess-mbus
 ```
+
+## Lizenz
+
+MIT, siehe [README](../../README.md#license).

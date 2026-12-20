@@ -3,7 +3,8 @@
   "version": "0.2.0",
   "description": "ioBroker adapter for Allmess heat meters (Integral-V UltraLite PRO) via the optical M-Bus interface and an ESPHome bridge",
   "author": {
-    "name": "MMeinhardt1"
+    "name": "MMeinhardt1",
+    "email": "github.meinhardt@icloud.com"
   },
   "homepage": "https://github.com/MMeinhardt1/ioBroker.allmess-mbus",
   "license": "MIT",

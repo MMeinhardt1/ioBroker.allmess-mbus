@@ -2,7 +2,7 @@
 
 /*
  * ioBroker.allmess-mbus
- * Allmess-Waermezaehler ueber die optische M-Bus-Schnittstelle und eine ESP-Bridge (ESPHome).
+ * Allmess heat meters via the optical M-Bus interface and an ESP bridge (ESPHome).
  */
 
 const utils = require('@iobroker/adapter-core');
@@ -10,6 +10,16 @@ const { Bridge } = require('./lib/bridge');
 const { parseLongFrame } = require('./lib/mbus');
 const { getModel, convert, findValue, isIgnored } = require('./lib/models');
 const { Statistics } = require('./lib/statistics');
+const { translateName } = require('./lib/i18n');
+
+/** English names of the folders (IDs stay German for compatibility) */
+const FOLDER_NAMES = /** @type {Record<string, string>} */ ({
+    Geraet: 'Device',
+    Verbrauch: 'Consumption',
+    'Verbrauch.Intern': 'Internal',
+    Weitere: 'Further data records',
+    control: 'Control',
+});
 
 /**
  * Check an IPv4 address or host name (same rule as the validator in admin/jsonConfig.json).
@@ -25,10 +35,10 @@ function isValidHost(host) {
 }
 
 /**
- * "Wahr" im Sinne eines Ausloesers: true, Zahl > 0, "true"/"on"/"1".
+ * "True" in the sense of a trigger: true, number > 0, "true"/"on"/"1".
  *
- * @param {ioBroker.StateValue} v - Wert
- * @returns {boolean} aktiv
+ * @param {ioBroker.StateValue} v - value
+ * @returns {boolean} active
  */
 function truthy(v) {
     if (typeof v === 'number') {
@@ -45,11 +55,11 @@ const FIRST_READ_DELAY_MS = 10_000;
 const MIN_INTERVAL_S = 15;
 
 /**
- * Adapter fuer Allmess-Waermezaehler.
+ * Adapter for Allmess heat meters.
  */
 class AllmessMbus extends utils.Adapter {
     /**
-     * @param {Partial<utils.AdapterOptions>} [options] - Adapter-Optionen
+     * @param {Partial<utils.AdapterOptions>} [options] - adapter options
      */
     constructor(options) {
         super({ ...options, name: 'allmess-mbus' });
@@ -67,7 +77,7 @@ class AllmessMbus extends utils.Adapter {
         this._trigger = false;
         this._last = new Map();
         this._objects = new Map();
-        /** bereits gemeldete unbekannte Datensaetze */
+        /** unknown data records that were already reported */
         this._reportedUnknown = new Set();
         this._counters = { reads: 0, failures: 0, consecutive: 0 };
         this._offlineSince = 0;
@@ -78,7 +88,7 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * Adapter gestartet.
+     * The adapter has started.
      */
     async onReady() {
         const cfg = this.config;
@@ -89,7 +99,7 @@ class AllmessMbus extends utils.Adapter {
         await this.setStateAsync('info.connection', { val: false, ack: true });
         this.model = getModel(cfg.model);
         if (!this.model) {
-            this.log.error(`Unbekanntes Modell "${cfg.model}" – bitte in der Instanz-Konfiguration wählen`);
+            this.log.error(`Unknown model "${cfg.model}" - please select a model in the instance settings`);
             return;
         }
         if (!isValidHost(cfg.host)) {
@@ -100,7 +110,7 @@ class AllmessMbus extends utils.Adapter {
             );
             return;
         }
-        this.log.info(`Modell: ${this.model.label}`);
+        this.log.info(`Model: ${this.model.label}`);
 
         await this._createObjects();
 
@@ -115,7 +125,7 @@ class AllmessMbus extends utils.Adapter {
                 const st = await this.getForeignStateAsync(cfg.fastTriggerState);
                 this._trigger = !!st && truthy(st.val);
             } catch (e) {
-                this.log.warn(`Auslöser ${cfg.fastTriggerState}: ${e.message}`);
+                this.log.warn(`Trigger ${cfg.fastTriggerState}: ${e.message}`);
             }
         }
 
@@ -140,7 +150,7 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * Datenpunkte anlegen.
+     * Create the states.
      */
     async _createObjects() {
         for (const v of this.model.values) {
@@ -155,40 +165,40 @@ class AllmessMbus extends utils.Adapter {
         }
         /** @type {[string, string, ioBroker.CommonType, string, string?][]} */
         const meta = [
-            ['Geraet.Identnummer', 'Identnummer (Telegrammkopf)', 'string', 'info.serial'],
-            ['Geraet.Hersteller', 'Herstellerkennung', 'string', 'info.manufacturer'],
+            ['Geraet.Identnummer', 'Identification number (telegram header)', 'string', 'info.serial'],
+            ['Geraet.Hersteller', 'Manufacturer code', 'string', 'info.manufacturer'],
             ['Geraet.Medium', 'Medium', 'string', 'text'],
-            ['Geraet.Version', 'Geräteversion', 'number', 'value'],
-            ['Geraet.Status', 'Status des Zählers', 'string', 'text'],
-            ['Geraet.Statusbyte', 'Statusbyte (Telegrammkopf)', 'number', 'value'],
-            ['Geraet.Zugriffszaehler', 'Zugriffszähler', 'number', 'value'],
-            ['info.model', 'Gewähltes Modell', 'string', 'info.name'],
-            ['info.readOk', 'Letzte Abfrage erfolgreich', 'boolean', 'indicator'],
-            ['info.lastRead', 'Zeitpunkt der letzten Abfrage', 'number', 'date'],
-            ['info.lastSuccess', 'Zeitpunkt der letzten erfolgreichen Abfrage', 'number', 'date'],
-            ['info.lastError', 'Letzter Fehler', 'string', 'text'],
-            ['info.reads', 'Abfragen seit Installation', 'number', 'value'],
-            ['info.failures', 'Fehlgeschlagene Abfragen seit Installation', 'number', 'value'],
-            ['info.cycleMs', 'Dauer der letzten Abfrage', 'number', 'value', 'ms'],
-            ['info.mode', 'Aktuelles Abfrageintervall (normal/schnell)', 'string', 'text'],
-            ['info.intervalS', 'Aktuelles Abfrageintervall', 'number', 'value.interval', 's'],
-            ['info.nextRead', 'Nächste geplante Abfrage', 'number', 'date'],
-            ['info.rawFrame', 'Letztes Telegramm (hex)', 'string', 'text'],
-            ['info.offlineSince', 'Bridge nicht erreichbar seit (leer = erreichbar)', 'number', 'date'],
-            ['info.offlineReason', 'Grund, warum die Bridge nicht erreichbar ist', 'string', 'text'],
+            ['Geraet.Version', 'Device version', 'number', 'value'],
+            ['Geraet.Status', 'Meter status', 'string', 'text'],
+            ['Geraet.Statusbyte', 'Status byte (telegram header)', 'number', 'value'],
+            ['Geraet.Zugriffszaehler', 'Access counter', 'number', 'value'],
+            ['info.model', 'Selected model', 'string', 'info.name'],
+            ['info.readOk', 'Last reading successful', 'boolean', 'indicator'],
+            ['info.lastRead', 'Time of the last reading', 'number', 'date'],
+            ['info.lastSuccess', 'Time of the last successful reading', 'number', 'date'],
+            ['info.lastError', 'Last error', 'string', 'text'],
+            ['info.reads', 'Readings since installation', 'number', 'value'],
+            ['info.failures', 'Failed readings since installation', 'number', 'value'],
+            ['info.cycleMs', 'Duration of the last reading', 'number', 'value', 'ms'],
+            ['info.mode', 'Current polling mode (normal/schnell = fast)', 'string', 'text'],
+            ['info.intervalS', 'Current polling interval', 'number', 'value.interval', 's'],
+            ['info.nextRead', 'Next scheduled reading', 'number', 'date'],
+            ['info.rawFrame', 'Last telegram (hex)', 'string', 'text'],
+            ['info.offlineSince', 'Bridge unreachable since (empty = reachable)', 'number', 'date'],
+            ['info.offlineReason', 'Reason why the bridge is unreachable', 'string', 'text'],
         ];
         for (const [id, name, type, role, unit] of meta) {
             await this._ensureObject(id, { name, type, role, unit, read: true, write: false });
         }
         await this._ensureObject('control.auslesen', {
-            name: 'Zähler jetzt auslesen',
+            name: 'Read the meter now',
             type: 'boolean',
             role: 'button',
             read: false,
             write: true,
         });
         await this._ensureObject('control.messphase', {
-            name: 'Messphase: Schnellabfrage freigeben',
+            name: 'Measuring phase: allow fast polling',
             type: 'boolean',
             role: 'switch.enable',
             read: true,
@@ -196,7 +206,7 @@ class AllmessMbus extends utils.Adapter {
             def: false,
         });
         await this._ensureObject('control.schnellabfrage', {
-            name: 'Schnellabfrage anfordern (z. B. solange die Wärmepumpe läuft)',
+            name: 'Request fast polling (e.g. while the heat pump is running)',
             type: 'boolean',
             role: 'switch',
             read: true,
@@ -207,7 +217,7 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * Objekt (und fehlende Ordner darueber) anlegen bzw. aktualisieren – je ID nur einmal pro Start.
+     * Create or update an object (and missing folders above it), once per ID and start.
      *
      * @param {string} id - relative ID
      * @param {Partial<ioBroker.StateCommon>} common - common
@@ -224,13 +234,16 @@ class AllmessMbus extends utils.Adapter {
                         continue;
                     }
                     this._objects.set(`#${fid}`, Promise.resolve());
-                    await this.setObjectNotExistsAsync(fid, {
+                    await this.extendObjectAsync(fid, {
                         type: 'folder',
-                        common: { name: parts[i - 1] },
+                        common: { name: translateName(FOLDER_NAMES[fid] || parts[i - 1]) },
                         native: {},
                     });
                 }
                 const c = { ...common };
+                if (c.name !== undefined) {
+                    c.name = translateName(c.name);
+                }
                 if (!c.unit) {
                     delete c.unit;
                 }
@@ -246,11 +259,11 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * Berechneten Wert schreiben (Objekt bei Bedarf anlegen), nur bei Aenderung.
+     * Write a calculated value (creating the object if needed), only when it changed.
      *
      * @param {string} rel - relative ID
-     * @param {ioBroker.StateValue} val - Wert
-     * @param {{ name: string, unit?: string, role?: string }} meta - Beschreibung
+     * @param {ioBroker.StateValue} val - value
+     * @param {{ name: string, unit?: string, role?: string }} meta - description
      */
     _put(rel, val, meta) {
         if (this._last.get(rel) === val) {
@@ -267,26 +280,26 @@ class AllmessMbus extends utils.Adapter {
             write: false,
         })
             .then(() => this.setStateAsync(rel, { val, ack: true }))
-            .catch(e => this.log.warn(`Datenpunkt ${rel}: ${e.message}`));
+            .catch(e => this.log.warn(`State ${rel}: ${e.message}`));
     }
 
     /**
-     * Wert eines vorhandenen Datenpunkts schreiben. Messwerte werden bei jeder Abfrage geschrieben
-     * (auch unveraendert), damit der Zeitstempel die letzte Ablesung zeigt.
+     * Write the value of an existing state. Measured values are written on every reading
+     * (even when unchanged), so the timestamp shows the last reading.
      *
      * @param {string} rel - relative ID
-     * @param {ioBroker.StateValue} val - Wert
+     * @param {ioBroker.StateValue} val - value
      */
     _set(rel, val) {
         this._last.set(rel, val);
-        this.setStateAsync(rel, { val, ack: true }).catch(e => this.log.warn(`Datenpunkt ${rel}: ${e.message}`));
+        this.setStateAsync(rel, { val, ack: true }).catch(e => this.log.warn(`State ${rel}: ${e.message}`));
     }
 
     /**
-     * Erreichbarkeit der Bridge hat sich geaendert: Datenpunkte setzen, einmalig melden.
+     * The reachability of the bridge changed: set the states and log it once.
      *
-     * @param {boolean} ok - erreichbar
-     * @param {string} reason - Grund (nur bei offline)
+     * @param {boolean} ok - reachable
+     * @param {string} reason - reason (only when offline)
      */
     _onBridgeOnline(ok, reason) {
         const host = `${this.config.host}`;
@@ -298,20 +311,20 @@ class AllmessMbus extends utils.Adapter {
             this._set('info.offlineReason', '');
             if (since) {
                 const min = Math.round((Date.now() - since) / 60_000);
-                this.log.info(`Bridge ${host} wieder erreichbar (war ${min} min offline)`);
+                this.log.info(`Bridge ${host} reachable again (was offline for ${min} min)`);
             } else {
-                this.log.info(`Bridge ${host} erreichbar`);
+                this.log.info(`Bridge ${host} reachable`);
             }
             return;
         }
         this._offlineSince = Date.now();
         this._set('info.offlineSince', this._offlineSince);
         this._set('info.offlineReason', reason);
-        this.log.warn(`Bridge ${host} nicht erreichbar: ${reason}`);
+        this.log.warn(`Bridge ${host} not reachable: ${reason}`);
     }
 
     /**
-     * Startwerte der Verbrauchsstatistik aus den eigenen Datenpunkten lesen.
+     * Read the start values of the consumption statistics from the own states.
      */
     async _restoreStatistics() {
         try {
@@ -325,12 +338,12 @@ class AllmessMbus extends utils.Adapter {
             }
             this.stats.restore(rel);
         } catch (e) {
-            this.log.warn(`Verbrauchswerte konnten nicht wiederhergestellt werden: ${e.message}`);
+            this.log.warn(`Could not restore the consumption values: ${e.message}`);
         }
     }
 
     /**
-     * Zaehler (Abfragen/Fehler) aus den Datenpunkten uebernehmen.
+     * Take over the counters (readings/failures) from the states.
      */
     async _restoreCounters() {
         for (const [id, key] of [
@@ -345,9 +358,9 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * Schnellabfrage aktiv? (Messphase freigegeben UND angefordert – per Datenpunkt oder Ausloeser)
+     * Fast polling active? (measuring phase enabled AND requested, by state or trigger)
      *
-     * @returns {Promise<boolean>} schnell
+     * @returns {Promise<boolean>} fast
      */
     async _isFast() {
         const phase = await this.getStateAsync('control.messphase');
@@ -359,7 +372,7 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * Intervall bestimmen, Info-Datenpunkte setzen und die naechste Abfrage ggf. vorziehen.
+     * Determine the interval, set the info states and bring the next reading forward if needed.
      */
     async _updateMode() {
         const fast = await this._isFast();
@@ -368,7 +381,7 @@ class AllmessMbus extends utils.Adapter {
         const intervalS = fast ? Math.min(quick, normal) : normal;
         const mode = fast ? 'schnell' : 'normal';
         if (this._last.get('info.mode') !== mode) {
-            this.log.info(`Abfrageintervall: ${mode} (${intervalS} s)`);
+            this.log.info(`Polling interval: ${mode} (${intervalS} s)`);
         }
         this._set('info.mode', mode);
         this._set('info.intervalS', intervalS);
@@ -379,23 +392,23 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * Pruefen, ob eine Abfrage faellig ist.
+     * Check whether a reading is due.
      */
     _checkDue() {
         if (this._stopped || this._busy || !this.bridge || !this.bridge.online) {
             return;
         }
         if (Date.now() >= this._nextDue) {
-            this._read().catch(e => this.log.error(`Abfrage: ${e.message}`));
+            this._read().catch(e => this.log.error(`Reading: ${e.message}`));
         }
     }
 
     /**
-     * Eine Abfrage.
+     * One reading.
      */
     async _read() {
         if (this._busy) {
-            this.log.info('Abfrage läuft bereits');
+            this.log.info('A reading is already running');
             return;
         }
         this._busy = true;
@@ -427,11 +440,11 @@ class AllmessMbus extends utils.Adapter {
             this._set('info.failures', this._counters.failures);
             this._set('info.readOk', false);
             this._set('info.lastError', e.message);
-            // erste Fehler nur als Info, ab dem dritten in Folge als Warnung
+            // first errors only as info, from the third one in a row as warning
             if (this._counters.consecutive >= 3) {
-                this.log.warn(`Abfrage fehlgeschlagen (${this._counters.consecutive}x in Folge): ${e.message}`);
+                this.log.warn(`Reading failed (${this._counters.consecutive}x in a row): ${e.message}`);
             } else {
-                this.log.info(`Abfrage fehlgeschlagen: ${e.message}`);
+                this.log.info(`Reading failed: ${e.message}`);
             }
         } finally {
             this._counters.reads++;
@@ -444,9 +457,9 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * Dekodiertes Telegramm in die Datenpunkte schreiben.
+     * Write a decoded telegram into the states.
      *
-     * @param {import('./lib/models/types').MbusTelegram} tg - Telegramm
+     * @param {import('./lib/models/types').MbusTelegram} tg - telegram
      */
     _handleTelegram(tg) {
         const h = tg.header;
@@ -459,7 +472,7 @@ class AllmessMbus extends utils.Adapter {
             this._set('Geraet.Statusbyte', h.status);
             this._set('Geraet.Zugriffszaehler', h.access);
             if (h.status & 0x04 && this._last.get('#battery') !== true) {
-                this.log.warn('Der Zähler meldet: Batterie schwach');
+                this.log.warn('The meter reports: battery low');
             }
             this._last.set('#battery', !!(h.status & 0x04));
         }
@@ -483,28 +496,28 @@ class AllmessMbus extends utils.Adapter {
             if (!this._reportedUnknown.has(rec.key)) {
                 this._reportedUnknown.add(rec.key);
                 this.log.info(
-                    `Datensatz ohne Zuordnung: ${rec.raw} (${rec.quantity}, Speicher ${rec.storage}, Tarif ${rec.tariff}, Wert ${rec.value}${rec.unit ? ` ${rec.unit}` : ''})`,
+                    `Data record without mapping: ${rec.raw} (${rec.quantity}, storage ${rec.storage}, tariff ${rec.tariff}, value ${rec.value}${rec.unit ? ` ${rec.unit}` : ''})`,
                 );
             }
             if (this.config.createUnknownRecords && rec.value !== null) {
                 const unit = rec.unit || undefined;
                 this._put(`Weitere.${rec.key}`, rec.value, {
-                    name: `${rec.quantity}${rec.storage ? ` (Speicher ${rec.storage})` : ''}${rec.tariff ? ` (Tarif ${rec.tariff})` : ''}`,
+                    name: `${rec.quantity}${rec.storage ? ` (storage ${rec.storage})` : ''}${rec.tariff ? ` (tariff ${rec.tariff})` : ''}`,
                     unit,
                     role: 'value',
                 });
             }
         }
         this.stats.update();
-        this.log.debug(`Abfrage ok: ${n} Werte, Zähler ${h ? h.id : '?'}`);
+        this.log.debug(`Reading ok: ${n} values, meter ${h ? h.id : '?'}`);
     }
 
     /**
-     * Wert fuer eine Definition aus dem Datensatz berechnen.
+     * Calculate the value for a definition from the data record.
      *
-     * @param {import('./lib/models/types').ValueDef} def - Definition
-     * @param {import('./lib/models/types').MbusRecord} rec - Datensatz
-     * @returns {ioBroker.StateValue} Wert (null = nicht verwendbar)
+     * @param {import('./lib/models/types').ValueDef} def - definition
+     * @param {import('./lib/models/types').MbusRecord} rec - data record
+     * @returns {ioBroker.StateValue} value (null = not usable)
      */
     _valueFor(def, rec) {
         if (def.type === 'time') {
@@ -520,7 +533,7 @@ class AllmessMbus extends utils.Adapter {
         if (v === null) {
             if (!this._reportedUnknown.has(`unit:${def.state}`)) {
                 this._reportedUnknown.add(`unit:${def.state}`);
-                this.log.warn(`${def.state}: keine Umrechnung von ${rec.unit} nach ${def.unit}`);
+                this.log.warn(`${def.state}: no conversion from ${rec.unit} to ${def.unit}`);
             }
             return null;
         }
@@ -529,8 +542,8 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * @param {string} id - State-ID
-     * @param {ioBroker.State | null | undefined} state - State
+     * @param {string} id - state ID
+     * @param {ioBroker.State | null | undefined} state - state
      */
     async onStateChange(id, state) {
         if (!state) {
@@ -540,7 +553,7 @@ class AllmessMbus extends utils.Adapter {
             const t = truthy(state.val);
             if (t !== this._trigger) {
                 this._trigger = t;
-                this.log.debug(`Auslöser ${id}: ${t ? 'aktiv' : 'inaktiv'}`);
+                this.log.debug(`Trigger ${id}: ${t ? 'active' : 'inactive'}`);
                 await this._onModeInput();
             }
             return;
@@ -553,11 +566,11 @@ class AllmessMbus extends utils.Adapter {
             await this.setStateAsync(rel, { val: false, ack: true });
             if (state.val) {
                 if (this._busy) {
-                    this.log.info('Abfrage läuft bereits');
+                    this.log.info('A reading is already running');
                 } else if (!this.bridge || !this.bridge.online) {
-                    this.log.warn('Auslesen nicht möglich: keine Verbindung zur Bridge');
+                    this.log.warn('Reading not possible: no connection to the bridge');
                 } else {
-                    this._read().catch(e => this.log.error(`Abfrage: ${e.message}`));
+                    this._read().catch(e => this.log.error(`Reading: ${e.message}`));
                 }
             }
             return;
@@ -569,7 +582,7 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * Messphase/Schnellabfrage geaendert: Intervall neu bestimmen.
+     * Measuring phase/fast polling changed: determine the interval again.
      */
     async _onModeInput() {
         await this._updateMode();
@@ -577,7 +590,7 @@ class AllmessMbus extends utils.Adapter {
     }
 
     /**
-     * @param {() => void} callback - Rueckruf
+     * @param {() => void} callback - callback
      */
     async onUnload(callback) {
         this._stopped = true;
@@ -590,9 +603,10 @@ class AllmessMbus extends utils.Adapter {
             }
             await this.setStateAsync('info.connection', { val: false, ack: true });
         } catch {
-            // ignorieren
+            // ignore
+        } finally {
+            callback();
         }
-        callback();
     }
 }
 

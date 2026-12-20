@@ -1,4 +1,4 @@
-// Erweitert den AdapterConfig-Typ um die native-Konfiguration aus io-package.json (nur fuer den Typecheck).
+// Extends the AdapterConfig type with the native configuration from io-package.json (type check only).
 
 declare global {
     // eslint-disable-next-line @typescript-eslint/no-namespace

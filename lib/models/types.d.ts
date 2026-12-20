@@ -1,14 +1,14 @@
-// Typen fuer Telegramme und Modell-Definitionen (nur fuer den Typecheck, keine Laufzeitwirkung)
+// Types of telegrams and model definitions (type check only, no effect at runtime)
 
 export interface MbusHeader {
-    /** Identnummer (BCD, 8 Stellen) */
+    /** identification number (BCD, 8 digits) */
     id: string;
-    /** Herstellerkennung, 3 Buchstaben */
+    /** manufacturer code, 3 letters */
     manufacturer: string;
     version: number;
     medium: number;
     mediumText: string;
-    /** Zugriffszaehler */
+    /** access counter */
     access: number;
     status: number;
     statusText: string;
@@ -16,9 +16,9 @@ export interface MbusHeader {
 }
 
 export interface MbusRecord {
-    /** DIF(+DIFE) VIF(+VIFE) als Hex, z. B. "0406" */
+    /** DIF(+DIFE) VIF(+VIFE) as hex, e.g. "0406" */
     key: string;
-    /** kompletter Datensatz als Hex */
+    /** complete data record as hex */
     raw: string;
     dif: number;
     vif: number;
@@ -27,12 +27,12 @@ export interface MbusRecord {
     tariff: number;
     subunit: number;
     func: 'inst' | 'max' | 'min' | 'error';
-    /** Bedeutung laut VIF, z. B. "energy", "volume", "flowTemperature" */
+    /** meaning from the VIF, e.g. "energy", "volume", "flowTemperature" */
     quantity: string;
-    /** Basiseinheit laut VIF, z. B. "Wh", "m³", "W", "m³/h", "°C" */
+    /** base unit from the VIF, e.g. "Wh", "m³", "W", "m³/h", "°C" */
     unit: string;
     value: number | string | null;
-    /** Zeitpunkt in ms (nur Datum/Uhrzeit) */
+    /** point in time in ms (only date/time) */
     time?: number;
 }
 
@@ -46,25 +46,25 @@ export interface MbusTelegram {
 }
 
 export interface ValueDef {
-    /** Bedeutung laut VIF (siehe MbusRecord.quantity) */
+    /** meaning from the VIF (see MbusRecord.quantity) */
     quantity: string;
-    /** Speichernummer (0 = aktueller Wert), Standard 0 */
+    /** storage number (0 = current value), default 0 */
     storage?: number;
-    /** Tarif, Standard 0 */
+    /** tariff, default 0 */
     tariff?: number;
-    /** Funktion, Standard "inst" */
+    /** function, default "inst" */
     func?: MbusRecord['func'];
-    /** Ziel-Datenpunkt (relativ zur Instanz) */
+    /** target state (relative to the instance) */
     state: string;
     name: string;
     role: string;
-    /** Zieleinheit (wird aus der Basiseinheit umgerechnet) */
+    /** target unit (converted from the base unit) */
     unit?: string;
-    /** Datentyp im Datenpunkt; "time" = Zeitpunkt in ms */
+    /** data type of the state; "time" = point in time in ms */
     type?: 'number' | 'string' | 'time';
-    /** Nachkommastellen (Rundung nach der Umrechnung) */
+    /** decimal places (rounding after the conversion) */
     decimals?: number;
-    /** Zaehlerstand fuer die Tages-/Monats-/Jahreswerte */
+    /** meter reading for the daily/monthly/yearly values */
     counter?: boolean;
 }
 
@@ -72,9 +72,9 @@ export interface ModelDef {
     id: string;
     label: string;
     manufacturer: string;
-    /** Application Reset vor REQ_UD2 senden (manche Zaehler liefern sonst keine Daten) */
+    /** send an application reset before REQ_UD2 (some meters return no data otherwise) */
     appReset: boolean;
     values: ValueDef[];
-    /** bekannte Datensaetze, die bewusst nicht ausgegeben werden (keine "unbekannt"-Meldung) */
+    /** known data records that are not output on purpose (no "unknown" message) */
     ignore?: { quantity: string; storage?: number }[];
 }
