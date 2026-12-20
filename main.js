@@ -12,6 +12,9 @@ const { getModel, convert, findValue, isIgnored } = require('./lib/models');
 const { Statistics } = require('./lib/statistics');
 const { translateName } = require('./lib/i18n');
 
+/** German names of versions before 0.4.0 -> English names, used once by _migrateNames() */
+const LEGACY_NAMES = /** @type {Record<string, string>} */ (require('./lib/legacy-names.json'));
+
 /** English names of the folders (IDs stay German for compatibility) */
 const FOLDER_NAMES = /** @type {Record<string, string>} */ ({
     Geraet: 'Device',
@@ -113,6 +116,7 @@ class AllmessMbus extends utils.Adapter {
         this.log.info(`Model: ${this.model.label}`);
 
         await this._createObjects();
+        await this._migrateNames();
 
         this.stats = new Statistics((rel, val, name, unit, role) => this._put(rel, val, { name, unit, role }));
         await this._restoreStatistics();
@@ -214,6 +218,35 @@ class AllmessMbus extends utils.Adapter {
             def: false,
         });
         await this.setStateAsync('info.model', { val: this.model.label, ack: true });
+    }
+
+    /**
+     * Versions before 0.4.0 created objects with German names (plain strings). Replace them once with the
+     * English name translated into all languages. Names that are already translated or were changed by the
+     * user are not touched.
+     */
+    async _migrateNames() {
+        const prefix = `${this.namespace}.`;
+        const list = await this.getObjectListAsync({ startkey: prefix, endkey: `${prefix}\u9999` });
+        let count = 0;
+        for (const row of list.rows) {
+            const obj = row.value;
+            const name = obj && obj.common ? obj.common.name : undefined;
+            if (typeof name !== 'string') {
+                continue;
+            }
+            const rel = row.id.slice(prefix.length);
+            const en = (obj.type === 'folder' && FOLDER_NAMES[rel]) || LEGACY_NAMES[name] || name;
+            const translated = translateName(en);
+            if (translated === name) {
+                continue;
+            }
+            await this.extendObjectAsync(rel, { common: { name: translated } });
+            count++;
+        }
+        if (count) {
+            this.log.info(`Translated the names of ${count} existing objects`);
+        }
     }
 
     /**

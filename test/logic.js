@@ -339,3 +339,12 @@ describe('Translations of object names', () => {
         assert.deepStrictEqual(missing, []);
     });
 });
+
+describe('Names of versions before 0.4.0', () => {
+    it('every old German name maps to a translated English name', () => {
+        /** @type {Record<string, string>} */
+        const legacy = require('../lib/legacy-names.json');
+        const missing = Object.entries(legacy).filter(([, en]) => !lookup(en));
+        assert.deepStrictEqual(missing, []);
+    });
+});

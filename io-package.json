@@ -193,7 +193,19 @@
       "_id": "info",
       "type": "channel",
       "common": {
-        "name": "Information"
+        "name": {
+          "en": "Information",
+          "de": "Information",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Informations",
+          "it": "Informazioni",
+          "es": "Información",
+          "pl": "Informacje",
+          "uk": "Інформація",
+          "zh-cn": "信息"
+        }
       },
       "native": {}
     },
@@ -202,7 +214,19 @@
       "type": "state",
       "common": {
         "role": "indicator.connected",
-        "name": "Verbindung zur Bridge",
+        "name": {
+          "en": "Connection to the bridge",
+          "de": "Verbindung zur Bridge",
+          "ru": "Соединение с мостом",
+          "pt": "Ligação à bridge",
+          "nl": "Verbinding met de bridge",
+          "fr": "Connexion au pont",
+          "it": "Connessione al bridge",
+          "es": "Conexión con el puente",
+          "pl": "Połączenie z mostkiem",
+          "uk": "З'єднання з мостом",
+          "zh-cn": "与网桥的连接"
+        },
         "type": "boolean",
         "read": true,
         "write": false,

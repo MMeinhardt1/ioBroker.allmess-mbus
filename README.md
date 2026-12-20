@@ -77,6 +77,12 @@ iob add allmess-mbus
 ```
 
 ## Changelog
+
+### **WORK IN PROGRESS**
+
+- Existing objects with the German names of older versions are translated once at start (no need to wait for the next daily or monthly value)
+- `info` and `info.connection` have translated names
+
 ### 0.3.0 (2026-12-20)
 
 - Object names (states and folders) are now translated into all 11 ioBroker languages; state IDs and the values of `info.mode` are unchanged

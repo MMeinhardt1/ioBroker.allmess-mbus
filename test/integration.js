@@ -37,12 +37,31 @@ tests.integration(path.join(__dirname, '..'), {
                         createUnknownRecords: false,
                     },
                 });
+                // objects of a version before 0.4.0 with German names
+                await harness.objects.setObjectAsync('allmess-mbus.0.Verbrauch.Waerme_Vormonat', {
+                    type: 'state',
+                    common: {
+                        name: 'Wärme im Vormonat',
+                        type: 'number',
+                        role: 'value',
+                        read: true,
+                        write: false,
+                        unit: 'kWh',
+                    },
+                    native: {},
+                });
                 await harness.startAdapterAndWait();
                 // first reading 10 s after the start, takes about 3 s
                 await new Promise(r => setTimeout(r, 19_000));
                 const ns = 'allmess-mbus.0.';
                 const get = async id => (await harness.states.getStateAsync(ns + id))?.val;
                 const obj = async id => (await harness.objects.getObjectAsync(ns + id))?.common;
+                // German names of the old version are translated at start
+                {
+                    const o = await harness.objects.getObjectAsync('allmess-mbus.0.Verbrauch.Waerme_Vormonat');
+                    assert.strictEqual(typeof o.common.name, 'object');
+                    assert.strictEqual(o.common.name.de !== undefined, true);
+                }
                 assert.strictEqual(await get('info.connection'), true);
                 assert.strictEqual(await get('info.readOk'), true, String(await get('info.lastError')));
                 assert.strictEqual(await get('Energie'), 1389);
