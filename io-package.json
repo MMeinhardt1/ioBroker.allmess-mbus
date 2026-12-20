@@ -1,201 +1,214 @@
 {
-    "common": {
-        "name": "allmess-mbus",
-        "version": "0.2.0",
-        "news": {
-            "0.2.0": {
-                "en": "Timers now use the adapter's own functions, so they are cleaned up reliably on stop; tests also run with Node.js 26",
-                "de": "Timer laufen jetzt über die Funktionen des Adapters und werden beim Beenden zuverlässig aufgeräumt; Tests laufen zusätzlich mit Node.js 26",
-                "ru": "Таймеры теперь используют функции адаптера и надёжно очищаются при остановке; тесты также выполняются с Node.js 26",
-                "pt": "Os temporizadores agora usam as funções do próprio adaptador e são limpos de forma fiável ao parar; os testes também correm com Node.js 26",
-                "nl": "Timers gebruiken nu de functies van de adapter en worden bij het stoppen betrouwbaar opgeruimd; tests draaien ook met Node.js 26",
-                "fr": "Les minuteries utilisent désormais les fonctions de l'adaptateur et sont nettoyées de façon fiable à l'arrêt ; les tests tournent aussi avec Node.js 26",
-                "it": "I timer ora usano le funzioni dell'adattatore e vengono rimossi in modo affidabile all'arresto; i test girano anche con Node.js 26",
-                "es": "Los temporizadores usan ahora las funciones del propio adaptador y se limpian de forma fiable al detenerse; las pruebas también se ejecutan con Node.js 26",
-                "pl": "Timery korzystają teraz z funkcji adaptera i są niezawodnie usuwane przy zatrzymaniu; testy działają także z Node.js 26",
-                "uk": "Таймери тепер використовують функції адаптера й надійно очищаються під час зупинки; тести також виконуються з Node.js 26",
-                "zh-cn": "定时器现在使用适配器自身的函数，停止时可可靠清理；测试也在 Node.js 26 上运行"
-            },
-            "0.1.4": {
-                "en": "Tested with js-controller 8.0; test environment updated to @iobroker/testing 6 (no change to the adapter itself)",
-                "de": "Mit js-controller 8.0 getestet; Testumgebung auf @iobroker/testing 6 aktualisiert (keine Änderung am Adapter selbst)",
-                "ru": "Протестировано с js-controller 8.0; тестовая среда обновлена до @iobroker/testing 6 (сам адаптер не изменён)",
-                "pt": "Testado com js-controller 8.0; ambiente de testes atualizado para @iobroker/testing 6 (sem alterações no próprio adaptador)",
-                "nl": "Getest met js-controller 8.0; testomgeving bijgewerkt naar @iobroker/testing 6 (geen wijziging aan de adapter zelf)",
-                "fr": "Testé avec js-controller 8.0 ; environnement de test mis à jour vers @iobroker/testing 6 (aucune modification de l'adaptateur lui-même)",
-                "it": "Testato con js-controller 8.0; ambiente di test aggiornato a @iobroker/testing 6 (nessuna modifica all'adattatore)",
-                "es": "Probado con js-controller 8.0; entorno de pruebas actualizado a @iobroker/testing 6 (sin cambios en el propio adaptador)",
-                "pl": "Przetestowano z js-controller 8.0; środowisko testowe zaktualizowane do @iobroker/testing 6 (bez zmian w samym adapterze)",
-                "uk": "Протестовано з js-controller 8.0; тестове середовище оновлено до @iobroker/testing 6 (сам адаптер не змінено)",
-                "zh-cn": "已使用 js-controller 8.0 测试；测试环境更新为 @iobroker/testing 6（适配器本身无改动）"
-            },
-            "0.1.3": {
-                "en": "Translations of the admin interface and adapter texts for all supported languages (previously only English and German)",
-                "de": "Übersetzungen der Admin-Oberfläche und der Adaptertexte für alle unterstützten Sprachen (bisher nur Englisch und Deutsch)",
-                "ru": "Переводы интерфейса администрирования и текстов адаптера на все поддерживаемые языки (ранее только английский и немецкий)",
-                "pt": "Traduções da interface de administração e dos textos do adaptador para todos os idiomas suportados (antes apenas inglês e alemão)",
-                "nl": "Vertalingen van de beheerinterface en de adapterteksten voor alle ondersteunde talen (voorheen alleen Engels en Duits)",
-                "fr": "Traductions de l’interface d’administration et des textes de l’adaptateur pour toutes les langues prises en charge (auparavant uniquement anglais et allemand)",
-                "it": "Traduzioni dell’interfaccia di amministrazione e dei testi dell’adattatore per tutte le lingue supportate (finora solo inglese e tedesco)",
-                "es": "Traducciones de la interfaz de administración y de los textos del adaptador para todos los idiomas compatibles (antes solo inglés y alemán)",
-                "pl": "Tłumaczenia interfejsu administracyjnego i tekstów adaptera na wszystkie obsługiwane języki (wcześniej tylko angielski i niemiecki)",
-                "uk": "Переклади інтерфейсу адміністрування та текстів адаптера всіма підтримуваними мовами (раніше лише англійська та німецька)",
-                "zh-cn": "为所有支持的语言翻译管理界面和适配器文本（此前仅有英语和德语）"
-            },
-            "0.1.2": {
-                "en": "Bridge monitoring: 30 s heartbeat via the ESPHome web server, offline detection within about a minute, info.offlineSince/offlineReason, warning when offline",
-                "de": "Überwachung der Bridge: Lebenszeichen alle 30 s über den ESPHome-Webserver, Offline-Erkennung in etwa einer Minute, info.offlineSince/offlineReason, Warnung bei Ausfall",
-                "ru": "Контроль моста: сигнал жизни каждые 30 с через веб-сервер ESPHome, обнаружение отключения примерно за минуту, info.offlineSince/offlineReason, предупреждение при отключении",
-                "pt": "Monitorização da ponte: sinal de vida a cada 30 s através do servidor web ESPHome, deteção de falha em cerca de um minuto, info.offlineSince/offlineReason, aviso quando offline",
-                "nl": "Bewaking van de brug: levensteken elke 30 s via de ESPHome-webserver, offline-detectie binnen ongeveer een minuut, info.offlineSince/offlineReason, waarschuwing bij uitval",
-                "fr": "Surveillance de la passerelle : signal de vie toutes les 30 s via le serveur web ESPHome, détection de la perte de connexion en une minute environ, info.offlineSince/offlineReason, avertissement en cas de panne",
-                "it": "Monitoraggio del bridge: segnale di vita ogni 30 s tramite il server web ESPHome, rilevamento offline in circa un minuto, info.offlineSince/offlineReason, avviso quando offline",
-                "es": "Supervisión del puente: señal de vida cada 30 s mediante el servidor web de ESPHome, detección de desconexión en aproximadamente un minuto, info.offlineSince/offlineReason, aviso cuando está fuera de línea",
-                "pl": "Monitorowanie mostka: sygnał życia co 30 s przez serwer WWW ESPHome, wykrycie braku połączenia w ok. minutę, info.offlineSince/offlineReason, ostrzeżenie przy awarii",
-                "uk": "Контроль мосту: сигнал життя кожні 30 с через веб-сервер ESPHome, виявлення відключення приблизно за хвилину, info.offlineSince/offlineReason, попередження у разі відключення",
-                "zh-cn": "网桥监控：每 30 秒通过 ESPHome Web 服务器发送心跳，约一分钟内检测离线，info.offlineSince/offlineReason，离线时发出警告"
-            },
-            "0.1.1": {
-                "en": "ESPHome bridge configuration uses a local copy of the stream_server component",
-                "de": "ESPHome-Bridge-Konfiguration nutzt eine lokale Kopie der stream_server-Komponente",
-                "ru": "Конфигурация моста ESPHome использует локальную копию компонента stream_server",
-                "pt": "A configuração da ponte ESPHome usa uma cópia local do componente stream_server",
-                "nl": "De ESPHome-brugconfiguratie gebruikt een lokale kopie van de stream_server-component",
-                "fr": "La configuration de la passerelle ESPHome utilise une copie locale du composant stream_server",
-                "it": "La configurazione del bridge ESPHome usa una copia locale del componente stream_server",
-                "es": "La configuración del puente ESPHome usa una copia local del componente stream_server",
-                "pl": "Konfiguracja mostka ESPHome używa lokalnej kopii komponentu stream_server",
-                "uk": "Конфігурація мосту ESPHome використовує локальну копію компонента stream_server",
-                "zh-cn": "ESPHome 网桥配置使用 stream_server 组件的本地副本"
-            },
-            "0.1.0": {
-                "en": "Initial release: Allmess Integral-V UltraLite PRO via optical M-Bus and ESPHome bridge, heat per day/month/year, fast polling during a measurement phase",
-                "de": "Erstveröffentlichung: Allmess Integral-V UltraLite PRO über optisches M-Bus und ESPHome-Bridge, Wärme je Tag/Monat/Jahr, Schnellabfrage in der Messphase",
-                "ru": "Первый выпуск: Allmess Integral-V UltraLite PRO через оптический M-Bus и мост ESPHome, тепло за день/месяц/год, быстрый опрос во время фазы измерений",
-                "pt": "Versão inicial: Allmess Integral-V UltraLite PRO via M-Bus ótico e ponte ESPHome, calor por dia/mês/ano, consulta rápida durante uma fase de medição",
-                "nl": "Eerste versie: Allmess Integral-V UltraLite PRO via optische M-Bus en ESPHome-brug, warmte per dag/maand/jaar, snelle uitlezing tijdens een meetfase",
-                "fr": "Première version : Allmess Integral-V UltraLite PRO via M-Bus optique et passerelle ESPHome, chaleur par jour/mois/année, interrogation rapide pendant une phase de mesure",
-                "it": "Prima versione: Allmess Integral-V UltraLite PRO tramite M-Bus ottico e bridge ESPHome, calore per giorno/mese/anno, interrogazione rapida durante una fase di misura",
-                "es": "Versión inicial: Allmess Integral-V UltraLite PRO mediante M-Bus óptico y puente ESPHome, calor por día/mes/año, consulta rápida durante una fase de medición",
-                "pl": "Pierwsze wydanie: Allmess Integral-V UltraLite PRO przez optyczny M-Bus i mostek ESPHome, ciepło za dzień/miesiąc/rok, szybkie odpytywanie w fazie pomiarowej",
-                "uk": "Перший випуск: Allmess Integral-V UltraLite PRO через оптичний M-Bus і міст ESPHome, тепло за день/місяць/рік, швидке опитування під час фази вимірювань",
-                "zh-cn": "首个版本：通过光学 M-Bus 和 ESPHome 网桥读取 Allmess Integral-V UltraLite PRO，按日/月/年统计热量，测量阶段快速轮询"
-            }
-        },
-        "titleLang": {
-            "en": "Allmess heat meter (optical M-Bus)",
-            "de": "Allmess-Wärmezähler (optisches M-Bus)",
-            "ru": "Теплосчётчик Allmess (оптический M-Bus)",
-            "pt": "Contador de calor Allmess (M-Bus ótico)",
-            "nl": "Allmess-warmtemeter (optische M-Bus)",
-            "fr": "Compteur de chaleur Allmess (M-Bus optique)",
-            "it": "Contatore di calore Allmess (M-Bus ottico)",
-            "es": "Contador de calor Allmess (M-Bus óptico)",
-            "pl": "Licznik ciepła Allmess (optyczny M-Bus)",
-            "uk": "Лічильник тепла Allmess (оптичний M-Bus)",
-            "zh-cn": "Allmess 热量表（光学 M-Bus）"
-        },
-        "desc": {
-            "en": "Allmess heat meters (Integral-V UltraLite PRO) via the optical M-Bus interface and an ESP32 bridge running ESPHome",
-            "de": "Allmess-Wärmezähler (Integral-V UltraLite PRO) über die optische M-Bus-Schnittstelle und eine ESP32-Bridge mit ESPHome",
-            "ru": "Теплосчётчики Allmess (Integral-V UltraLite PRO) через оптический интерфейс M-Bus и мост ESP32 с ESPHome",
-            "pt": "Contadores de calor Allmess (Integral-V UltraLite PRO) através da interface ótica M-Bus e de uma ponte ESP32 com ESPHome",
-            "nl": "Allmess-warmtemeters (Integral-V UltraLite PRO) via de optische M-Bus-interface en een ESP32-brug met ESPHome",
-            "fr": "Compteurs de chaleur Allmess (Integral-V UltraLite PRO) via l’interface optique M-Bus et une passerelle ESP32 sous ESPHome",
-            "it": "Contatori di calore Allmess (Integral-V UltraLite PRO) tramite l’interfaccia ottica M-Bus e un bridge ESP32 con ESPHome",
-            "es": "Contadores de calor Allmess (Integral-V UltraLite PRO) a través de la interfaz óptica M-Bus y un puente ESP32 con ESPHome",
-            "pl": "Liczniki ciepła Allmess (Integral-V UltraLite PRO) przez optyczny interfejs M-Bus i mostek ESP32 z ESPHome",
-            "uk": "Лічильники тепла Allmess (Integral-V UltraLite PRO) через оптичний інтерфейс M-Bus і міст ESP32 з ESPHome",
-            "zh-cn": "通过光学 M-Bus 接口和运行 ESPHome 的 ESP32 网桥读取 Allmess 热量表（Integral-V UltraLite PRO）"
-        },
-        "authors": [
-            "MMeinhardt1"
-        ],
-        "keywords": [
-            "allmess",
-            "ultralite",
-            "heat meter",
-            "m-bus",
-            "optical",
-            "esphome"
-        ],
-        "platform": "Javascript/Node.js",
-        "icon": "allmess-mbus.png",
-        "extIcon": "https://raw.githubusercontent.com/MMeinhardt1/ioBroker.allmess-mbus/main/admin/allmess-mbus.png",
-        "enabled": false,
-        "readme": "https://github.com/MMeinhardt1/ioBroker.allmess-mbus/blob/main/README.md",
-        "loglevel": "info",
-        "mode": "daemon",
-        "type": "energy",
-        "compact": true,
-        "adminUI": {
-            "config": "json"
-        },
-        "supportCustoms": false,
-        "tier": 2,
-        "connectionType": "local",
-        "dataSource": "poll",
-        "dependencies": [
-            {
-                "js-controller": ">=6.0.11"
-            }
-        ],
-        "globalDependencies": [
-            {
-                "admin": ">=8.0.0"
-            }
-        ],
-        "licenseInformation": {
-            "license": "MIT",
-            "type": "free"
-        }
+  "common": {
+    "name": "allmess-mbus",
+    "version": "0.3.0",
+    "news": {
+      "0.3.0": {
+        "en": "Object names (states and folders) are now translated into all 11 ioBroker languages; state IDs and the values of `info.mode` are unchanged\nAll code comments and log messages are now in English; the text values of `Geraet.Medium`, `Geraet.Status` and `info.offlineReason` are now English (e.g. \"Battery low\")\nDev: release-script configuration (`.releaseconfig.json`), `AGENTS.md`, `DEVELOPMENT.md`; German documentation moved to `docs/de/README.md`; migration script renamed to `tools/migrate-from-mqtt.js`",
+        "de": "Objektnamen (Status und Ordner) sind nun in alle 11 ioBroker-Sprachen übersetzt; State-IDs und `info.mode` sind unverändert\nAlle Codekommentare und Logmeldungen sind jetzt in Englisch; die Textwerte von `Geraet.Medium`, `Geraet.Status` und `Info.OfflineReason` sind jetzt Englisch (z. B. „Battery low“)\nDev: Release-Script-Konfiguration (`.releaseconfig.json`), `Agents.md`, `Development.md`; deutsche Dokumentation nach `docs/DE/README.md` verschoben; Migrationsskript umbenannt in `tools/migrate-from-mqtt.js`",
+        "ru": "Имена объектов (состояний и папок) теперь переведены на все 11 языков IOBroker; идентификаторы состояний и значения `info.mode` остались без изменений\nВсе комментарии к коду и сообщения журнала теперь на английском языке; текстовые значения «Geraet.Medium», «Geraet.Status» и «Info.OfflineReason» теперь на английском языке (например, «Батарея разряжена»)\nРазработчик: конфигурация сценариев выпуска (`.releaseconfig.json`), `Agents.md`, `development.md`; немецкая документация перенесена в `docs/de/readme.md`; сценарий миграции переименован в `tools/migrate-from-mqtt.js`",
+        "pt": "Os nomes de objetos (estados e pastas) agora são traduzidos em 11 idiomas do IOBroker; IDs e valores de `info.mode` não mudam\nTodos os comentários de código e mensagens de log estão em inglês; os valores de `Geraet.Medium`, `Geraet.Status` e `info.offlineReason` estão em inglês (ex: “Bateria baixa”)\nDev: configuração do script de lançamento (`.releaseconfig.json`), `agents.md`, `development.md`; documentação alemã movida para `docs/de/README.md`; script de migração renomeado para `tools/migrate-from-mqtt.js`",
+        "nl": "Objectnamen (staten en mappen) zijn nu vertaald in alle 11 talen van IOBroker; status-ID's en de waarden van `info.mode` zijn ongewijzigd\nAlle opmerkingen over de code en logberichten zijn nu in het Engels; de tekstwaarden van `Geraet.Medium`, `Geraet.Status` en `Info.OfflineReason` zijn nu Engels (bijv. „Batterij bijna leeg”)\nDev: release-script configuration (`.releaseconfig.json`), `Agents.md`, `Development.md`; Duitse documentatie verplaatst naar `Docs/de/ReadMe.md`; migratiescript hernoemd naar `tools/migrate-from-mqtt.js",
+        "fr": "Les noms des objets (états et dossiers) sont désormais traduits dans les 11 langues d'IObroker ; les ID d'état et les valeurs de « info.mode » restent inchangés\nTous les commentaires de code et les messages de log sont désormais en anglais ; les textes de « Geraet.Medium », « Geraet.Status » et « Info.OfflineReason » sont désormais en anglais (par exemple « Battery low »)\nDev : release-script configuration (« .releaseconfig.json »), « Agents.md », « Development.md » ; documentation allemande déplacée vers « Docs/de/Readme.md » ; script de migration renommé en « tools/migrate-from-mqtt.js »",
+        "it": "I nomi degli oggetti (stati e cartelle) sono ora tradotti in tutte le 11 lingue IOBroker; gli ID di stato e i valori di info.mode\nTutti i commenti e i log sono ora in inglese; i valori di testo di «Geraet.Medium», «Geraet.Status» e «Info.offlineReason» sono ora in inglese (ad es. «Battery low»)\nDev: release-script configuration (`.releaseconfig.json`), `agents.md`, `Development.md`; documentazione tedesca spostata in `docs/de/README.md`; script di migrazione rinominato `tools/migrate-from-mqtt.js`",
+        "es": "Los nombres de los objetos (estados y carpetas) ya están traducidos a los 11 idiomas de IOBroker; los ID de estado y los valores de «info.mode» no cambian\nTodos los comentarios de código y mensajes de registro están ahora en inglés; los valores de texto de «Geraet.Medium», «Geraet.Status» e «Info.OfflineReason» son ahora en inglés (por ejemplo, «Battery low»)\nDesarrollo: release-script configuration (`.releaseconfig.json), `Agents.md`, `Development.md`; la documentación alemana se trasladó a `docs/DE/README.md`; el guion de migración pasó a llamarse `tools/migrate-from-mqtt.js`",
+        "pl": "Nazwy obiektów (stany i foldery) są teraz tłumaczone na wszystkie 11 języków ioBroker; identyfikatory stanu i wartości `info.mode` pozostają niezmienione\nWszystkie komentarze do kodu i wiadomości dziennika są teraz w języku angielskim; wartości tekstowe „Geraet.Medium”, „Geraet.Status” i „Info.OfflineReason” są teraz angielskie (np. „Battery low”)\nDev: konfiguracja release-script (`.releaseconfig.json`), `Agents.md`, `Development.md`; niemiecka dokumentacja przeniesiona do `docs/de/README.md`; skrypt migracji zmieniony na `tools/migrate-from-mqtt.js`",
+        "uk": "Назви об'єктів (стани та папки) тепер перекладено на всі 11 мов IObroker; ідентифікатори стану та значення `info.mode` не змінюються\nУсі коментарі до коду та повідомлення журналу тепер англійською мовою; текстові значення `Geraet.Medium`, `Geraet.Status` та `Info.OfflineReason` тепер англійські (наприклад, «Battery low»)\nРозробник: конфігурація сценарію випуску (`.releaseconfig.json`), `Agents.md`, `Development.md`; німецька документація перенесена в `docs/de/README.md`; скрипт міграції перейменовано на `tools/migrate-from-mqtt.js`",
+        "zh-cn": "对象名称（状态和文件夹）现已翻译成所有 11 种 IOBroker 语言；状态 ID 和 “info.mode” 的值保持不变\n所有代码注释和日志消息现在均为英文；`Geraet.Medium`、`Geraet.Status` 和 `info.OfflineReason` 的文本值现在为英文（例如 “电池电量不足”）\n开发：发布脚本配置（`.releaseconfig.json`）、`agents.md`、`development.md`；德语文档移至 `docs/de/readme.md`；迁移脚本重命名为 `tools/migrate-from-mqtt.js`"
+      },
+      "0.2.0": {
+        "en": "Timers now use the adapter's own functions, so they are cleaned up reliably on stop; tests also run with Node.js 26",
+        "de": "Timer laufen jetzt über die Funktionen des Adapters und werden beim Beenden zuverlässig aufgeräumt; Tests laufen zusätzlich mit Node.js 26",
+        "ru": "Таймеры теперь используют функции адаптера и надёжно очищаются при остановке; тесты также выполняются с Node.js 26",
+        "pt": "Os temporizadores agora usam as funções do próprio adaptador e são limpos de forma fiável ao parar; os testes também correm com Node.js 26",
+        "nl": "Timers gebruiken nu de functies van de adapter en worden bij het stoppen betrouwbaar opgeruimd; tests draaien ook met Node.js 26",
+        "fr": "Les minuteries utilisent désormais les fonctions de l'adaptateur et sont nettoyées de façon fiable à l'arrêt ; les tests tournent aussi avec Node.js 26",
+        "it": "I timer ora usano le funzioni dell'adattatore e vengono rimossi in modo affidabile all'arresto; i test girano anche con Node.js 26",
+        "es": "Los temporizadores usan ahora las funciones del propio adaptador y se limpian de forma fiable al detenerse; las pruebas también se ejecutan con Node.js 26",
+        "pl": "Timery korzystają teraz z funkcji adaptera i są niezawodnie usuwane przy zatrzymaniu; testy działają także z Node.js 26",
+        "uk": "Таймери тепер використовують функції адаптера й надійно очищаються під час зупинки; тести також виконуються з Node.js 26",
+        "zh-cn": "定时器现在使用适配器自身的函数，停止时可可靠清理；测试也在 Node.js 26 上运行"
+      },
+      "0.1.4": {
+        "en": "Tested with js-controller 8.0; test environment updated to @iobroker/testing 6 (no change to the adapter itself)",
+        "de": "Mit js-controller 8.0 getestet; Testumgebung auf @iobroker/testing 6 aktualisiert (keine Änderung am Adapter selbst)",
+        "ru": "Протестировано с js-controller 8.0; тестовая среда обновлена до @iobroker/testing 6 (сам адаптер не изменён)",
+        "pt": "Testado com js-controller 8.0; ambiente de testes atualizado para @iobroker/testing 6 (sem alterações no próprio adaptador)",
+        "nl": "Getest met js-controller 8.0; testomgeving bijgewerkt naar @iobroker/testing 6 (geen wijziging aan de adapter zelf)",
+        "fr": "Testé avec js-controller 8.0 ; environnement de test mis à jour vers @iobroker/testing 6 (aucune modification de l'adaptateur lui-même)",
+        "it": "Testato con js-controller 8.0; ambiente di test aggiornato a @iobroker/testing 6 (nessuna modifica all'adattatore)",
+        "es": "Probado con js-controller 8.0; entorno de pruebas actualizado a @iobroker/testing 6 (sin cambios en el propio adaptador)",
+        "pl": "Przetestowano z js-controller 8.0; środowisko testowe zaktualizowane do @iobroker/testing 6 (bez zmian w samym adapterze)",
+        "uk": "Протестовано з js-controller 8.0; тестове середовище оновлено до @iobroker/testing 6 (сам адаптер не змінено)",
+        "zh-cn": "已使用 js-controller 8.0 测试；测试环境更新为 @iobroker/testing 6（适配器本身无改动）"
+      },
+      "0.1.3": {
+        "en": "Translations of the admin interface and adapter texts for all supported languages (previously only English and German)",
+        "de": "Übersetzungen der Admin-Oberfläche und der Adaptertexte für alle unterstützten Sprachen (bisher nur Englisch und Deutsch)",
+        "ru": "Переводы интерфейса администрирования и текстов адаптера на все поддерживаемые языки (ранее только английский и немецкий)",
+        "pt": "Traduções da interface de administração e dos textos do adaptador para todos os idiomas suportados (antes apenas inglês e alemão)",
+        "nl": "Vertalingen van de beheerinterface en de adapterteksten voor alle ondersteunde talen (voorheen alleen Engels en Duits)",
+        "fr": "Traductions de l’interface d’administration et des textes de l’adaptateur pour toutes les langues prises en charge (auparavant uniquement anglais et allemand)",
+        "it": "Traduzioni dell’interfaccia di amministrazione e dei testi dell’adattatore per tutte le lingue supportate (finora solo inglese e tedesco)",
+        "es": "Traducciones de la interfaz de administración y de los textos del adaptador para todos los idiomas compatibles (antes solo inglés y alemán)",
+        "pl": "Tłumaczenia interfejsu administracyjnego i tekstów adaptera na wszystkie obsługiwane języki (wcześniej tylko angielski i niemiecki)",
+        "uk": "Переклади інтерфейсу адміністрування та текстів адаптера всіма підтримуваними мовами (раніше лише англійська та німецька)",
+        "zh-cn": "为所有支持的语言翻译管理界面和适配器文本（此前仅有英语和德语）"
+      },
+      "0.1.2": {
+        "en": "Bridge monitoring: 30 s heartbeat via the ESPHome web server, offline detection within about a minute, info.offlineSince/offlineReason, warning when offline",
+        "de": "Überwachung der Bridge: Lebenszeichen alle 30 s über den ESPHome-Webserver, Offline-Erkennung in etwa einer Minute, info.offlineSince/offlineReason, Warnung bei Ausfall",
+        "ru": "Контроль моста: сигнал жизни каждые 30 с через веб-сервер ESPHome, обнаружение отключения примерно за минуту, info.offlineSince/offlineReason, предупреждение при отключении",
+        "pt": "Monitorização da ponte: sinal de vida a cada 30 s através do servidor web ESPHome, deteção de falha em cerca de um minuto, info.offlineSince/offlineReason, aviso quando offline",
+        "nl": "Bewaking van de brug: levensteken elke 30 s via de ESPHome-webserver, offline-detectie binnen ongeveer een minuut, info.offlineSince/offlineReason, waarschuwing bij uitval",
+        "fr": "Surveillance de la passerelle : signal de vie toutes les 30 s via le serveur web ESPHome, détection de la perte de connexion en une minute environ, info.offlineSince/offlineReason, avertissement en cas de panne",
+        "it": "Monitoraggio del bridge: segnale di vita ogni 30 s tramite il server web ESPHome, rilevamento offline in circa un minuto, info.offlineSince/offlineReason, avviso quando offline",
+        "es": "Supervisión del puente: señal de vida cada 30 s mediante el servidor web de ESPHome, detección de desconexión en aproximadamente un minuto, info.offlineSince/offlineReason, aviso cuando está fuera de línea",
+        "pl": "Monitorowanie mostka: sygnał życia co 30 s przez serwer WWW ESPHome, wykrycie braku połączenia w ok. minutę, info.offlineSince/offlineReason, ostrzeżenie przy awarii",
+        "uk": "Контроль мосту: сигнал життя кожні 30 с через веб-сервер ESPHome, виявлення відключення приблизно за хвилину, info.offlineSince/offlineReason, попередження у разі відключення",
+        "zh-cn": "网桥监控：每 30 秒通过 ESPHome Web 服务器发送心跳，约一分钟内检测离线，info.offlineSince/offlineReason，离线时发出警告"
+      },
+      "0.1.1": {
+        "en": "ESPHome bridge configuration uses a local copy of the stream_server component",
+        "de": "ESPHome-Bridge-Konfiguration nutzt eine lokale Kopie der stream_server-Komponente",
+        "ru": "Конфигурация моста ESPHome использует локальную копию компонента stream_server",
+        "pt": "A configuração da ponte ESPHome usa uma cópia local do componente stream_server",
+        "nl": "De ESPHome-brugconfiguratie gebruikt een lokale kopie van de stream_server-component",
+        "fr": "La configuration de la passerelle ESPHome utilise une copie locale du composant stream_server",
+        "it": "La configurazione del bridge ESPHome usa una copia locale del componente stream_server",
+        "es": "La configuración del puente ESPHome usa una copia local del componente stream_server",
+        "pl": "Konfiguracja mostka ESPHome używa lokalnej kopii komponentu stream_server",
+        "uk": "Конфігурація мосту ESPHome використовує локальну копію компонента stream_server",
+        "zh-cn": "ESPHome 网桥配置使用 stream_server 组件的本地副本"
+      },
+      "0.1.0": {
+        "en": "Initial release: Allmess Integral-V UltraLite PRO via optical M-Bus and ESPHome bridge, heat per day/month/year, fast polling during a measurement phase",
+        "de": "Erstveröffentlichung: Allmess Integral-V UltraLite PRO über optisches M-Bus und ESPHome-Bridge, Wärme je Tag/Monat/Jahr, Schnellabfrage in der Messphase",
+        "ru": "Первый выпуск: Allmess Integral-V UltraLite PRO через оптический M-Bus и мост ESPHome, тепло за день/месяц/год, быстрый опрос во время фазы измерений",
+        "pt": "Versão inicial: Allmess Integral-V UltraLite PRO via M-Bus ótico e ponte ESPHome, calor por dia/mês/ano, consulta rápida durante uma fase de medição",
+        "nl": "Eerste versie: Allmess Integral-V UltraLite PRO via optische M-Bus en ESPHome-brug, warmte per dag/maand/jaar, snelle uitlezing tijdens een meetfase",
+        "fr": "Première version : Allmess Integral-V UltraLite PRO via M-Bus optique et passerelle ESPHome, chaleur par jour/mois/année, interrogation rapide pendant une phase de mesure",
+        "it": "Prima versione: Allmess Integral-V UltraLite PRO tramite M-Bus ottico e bridge ESPHome, calore per giorno/mese/anno, interrogazione rapida durante una fase di misura",
+        "es": "Versión inicial: Allmess Integral-V UltraLite PRO mediante M-Bus óptico y puente ESPHome, calor por día/mes/año, consulta rápida durante una fase de medición",
+        "pl": "Pierwsze wydanie: Allmess Integral-V UltraLite PRO przez optyczny M-Bus i mostek ESPHome, ciepło za dzień/miesiąc/rok, szybkie odpytywanie w fazie pomiarowej",
+        "uk": "Перший випуск: Allmess Integral-V UltraLite PRO через оптичний M-Bus і міст ESPHome, тепло за день/місяць/рік, швидке опитування під час фази вимірювань",
+        "zh-cn": "首个版本：通过光学 M-Bus 和 ESPHome 网桥读取 Allmess Integral-V UltraLite PRO，按日/月/年统计热量，测量阶段快速轮询"
+      }
     },
-    "encryptedNative": [
-        "httpPassword"
-    ],
-    "protectedNative": [
-        "httpPassword"
-    ],
-    "native": {
-        "model": "allmess-ultralite-pro",
-        "host": "",
-        "tcpPort": 8888,
-        "httpPort": 80,
-        "selectName": "UART Format",
-        "httpUser": "",
-        "httpPassword": "",
-        "intervalNormal": 1800,
-        "intervalFast": 60,
-        "fastTriggerState": "",
-        "wakeupMs": 2200,
-        "pauseMs": 100,
-        "responseTimeoutMs": 3000,
-        "appReset": true,
-        "logRawFrames": false,
-        "createUnknownRecords": false
+    "titleLang": {
+      "en": "Allmess heat meter (optical M-Bus)",
+      "de": "Allmess-Wärmezähler (optisches M-Bus)",
+      "ru": "Теплосчётчик Allmess (оптический M-Bus)",
+      "pt": "Contador de calor Allmess (M-Bus ótico)",
+      "nl": "Allmess-warmtemeter (optische M-Bus)",
+      "fr": "Compteur de chaleur Allmess (M-Bus optique)",
+      "it": "Contatore di calore Allmess (M-Bus ottico)",
+      "es": "Contador de calor Allmess (M-Bus óptico)",
+      "pl": "Licznik ciepła Allmess (optyczny M-Bus)",
+      "uk": "Лічильник тепла Allmess (оптичний M-Bus)",
+      "zh-cn": "Allmess 热量表（光学 M-Bus）"
     },
-    "objects": [],
-    "instanceObjects": [
-        {
-            "_id": "info",
-            "type": "channel",
-            "common": {
-                "name": "Information"
-            },
-            "native": {}
-        },
-        {
-            "_id": "info.connection",
-            "type": "state",
-            "common": {
-                "role": "indicator.connected",
-                "name": "Verbindung zur Bridge",
-                "type": "boolean",
-                "read": true,
-                "write": false,
-                "def": false
-            },
-            "native": {}
-        }
-    ]
+    "desc": {
+      "en": "Allmess heat meters (Integral-V UltraLite PRO) via the optical M-Bus interface and an ESP32 bridge running ESPHome",
+      "de": "Allmess-Wärmezähler (Integral-V UltraLite PRO) über die optische M-Bus-Schnittstelle und eine ESP32-Bridge mit ESPHome",
+      "ru": "Теплосчётчики Allmess (Integral-V UltraLite PRO) через оптический интерфейс M-Bus и мост ESP32 с ESPHome",
+      "pt": "Contadores de calor Allmess (Integral-V UltraLite PRO) através da interface ótica M-Bus e de uma ponte ESP32 com ESPHome",
+      "nl": "Allmess-warmtemeters (Integral-V UltraLite PRO) via de optische M-Bus-interface en een ESP32-brug met ESPHome",
+      "fr": "Compteurs de chaleur Allmess (Integral-V UltraLite PRO) via l’interface optique M-Bus et une passerelle ESP32 sous ESPHome",
+      "it": "Contatori di calore Allmess (Integral-V UltraLite PRO) tramite l’interfaccia ottica M-Bus e un bridge ESP32 con ESPHome",
+      "es": "Contadores de calor Allmess (Integral-V UltraLite PRO) a través de la interfaz óptica M-Bus y un puente ESP32 con ESPHome",
+      "pl": "Liczniki ciepła Allmess (Integral-V UltraLite PRO) przez optyczny interfejs M-Bus i mostek ESP32 z ESPHome",
+      "uk": "Лічильники тепла Allmess (Integral-V UltraLite PRO) через оптичний інтерфейс M-Bus і міст ESP32 з ESPHome",
+      "zh-cn": "通过光学 M-Bus 接口和运行 ESPHome 的 ESP32 网桥读取 Allmess 热量表（Integral-V UltraLite PRO）"
+    },
+    "authors": [
+      "MMeinhardt1"
+    ],
+    "keywords": [
+      "allmess",
+      "ultralite",
+      "heat meter",
+      "m-bus",
+      "optical",
+      "esphome"
+    ],
+    "platform": "Javascript/Node.js",
+    "icon": "allmess-mbus.png",
+    "extIcon": "https://raw.githubusercontent.com/MMeinhardt1/ioBroker.allmess-mbus/main/admin/allmess-mbus.png",
+    "enabled": false,
+    "readme": "https://github.com/MMeinhardt1/ioBroker.allmess-mbus/blob/main/README.md",
+    "loglevel": "info",
+    "mode": "daemon",
+    "type": "energy",
+    "compact": true,
+    "adminUI": {
+      "config": "json"
+    },
+    "supportCustoms": false,
+    "tier": 2,
+    "connectionType": "local",
+    "dataSource": "poll",
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=8.0.0"
+      }
+    ],
+    "licenseInformation": {
+      "license": "MIT",
+      "type": "free"
+    }
+  },
+  "encryptedNative": [
+    "httpPassword"
+  ],
+  "protectedNative": [
+    "httpPassword"
+  ],
+  "native": {
+    "model": "allmess-ultralite-pro",
+    "host": "",
+    "tcpPort": 8888,
+    "httpPort": 80,
+    "selectName": "UART Format",
+    "httpUser": "",
+    "httpPassword": "",
+    "intervalNormal": 1800,
+    "intervalFast": 60,
+    "fastTriggerState": "",
+    "wakeupMs": 2200,
+    "pauseMs": 100,
+    "responseTimeoutMs": 3000,
+    "appReset": true,
+    "logRawFrames": false,
+    "createUnknownRecords": false
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": "Information"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": "Verbindung zur Bridge",
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    }
+  ]
 }

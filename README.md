@@ -77,8 +77,7 @@ iob add allmess-mbus
 ```
 
 ## Changelog
-
-### **WORK IN PROGRESS**
+### 0.3.0 (2026-12-20)
 
 - Object names (states and folders) are now translated into all 11 ioBroker languages; state IDs and the values of `info.mode` are unchanged
 - All code comments and log messages are now in English; the text values of `Geraet.Medium`, `Geraet.Status` and `info.offlineReason` are now English (e.g. "Battery low")
