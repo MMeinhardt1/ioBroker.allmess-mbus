@@ -73,8 +73,9 @@ Keine Antwort: Sitz des Lesekopfs prüfen (die IR-LED muss beim Aufwecken ca. 2 
 
 ```bash
 iob url https://github.com/MMeinhardt1/ioBroker.allmess-mbus
-iob add allmess-mbus
 ```
+
+Danach in ioBroker Admin unter Adapter eine Instanz hinzufügen. Der Adapter ist noch nicht im offiziellen ioBroker-Repository gelistet.
 
 ## Lizenz
 

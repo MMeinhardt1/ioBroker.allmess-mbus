@@ -73,10 +73,16 @@ If there is no answer: check the position of the head (the IR LED must flicker f
 
 ```bash
 iob url https://github.com/MMeinhardt1/ioBroker.allmess-mbus
-iob add allmess-mbus
 ```
 
+Then add an instance in ioBroker Admin under Adapters. The adapter is not listed in the official ioBroker repository yet.
+
 ## Changelog
+
+### **WORK IN PROGRESS**
+
+- Docs: installation without `iob add`, the adapter is not in the official repository yet
+
 ### 0.3.1 (2026-12-20)
 
 - Existing objects with the German names of older versions are translated once at start (no need to wait for the next daily or monthly value)
